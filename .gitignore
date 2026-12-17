@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.tmp
+*.sync-tmp
+*.restore-tmp
+*.building
+.DS_Store
+Thumbs.db
+.env
+.env.*
+auth.json
+private_data/
