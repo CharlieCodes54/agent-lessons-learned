@@ -54,9 +54,9 @@ FINANCE = re.compile(
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 PHONE = re.compile(r"(?<![\w.])(?:\+\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\w)")
 USER_PATH = re.compile(
-    r"(?:[A-Za-z]:[/\\]+Users[/\\]+(?!(?:Public|Default)\b)[A-Za-z0-9._-]+)"
-    r"|(?:/Users/(?!Shared\b)[A-Za-z0-9._-]+)"
-    r"|(?:/home/[A-Za-z0-9._-]+)"
+    r"(?:[A-Za-z]:[/\\]+Users[/\\]+(?!(?:Public|Default)\b)[A-Za-z0-9._~-]+)"
+    r"|(?:/Users/(?!Shared\b)[A-Za-z0-9._~-]+)"
+    r"|(?:/home/[A-Za-z0-9._~-]+)"
 )
 UUID = re.compile(r"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b")
 CARD = re.compile(r"\b\d(?:[ -]?\d){12,18}\b")

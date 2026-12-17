@@ -48,7 +48,7 @@ def is_reparse_or_link(p: Path) -> bool:
 
 
 def portable_path_str(p: str) -> str:
-    """Convert local user-home paths to portable `~/...` so paths work across tools without leaking OS usernames."""
+    """Convert local user-home paths (including Windows 8.3 short paths) to portable `~/...` without leaking OS usernames."""
     raw = p.strip()
     if raw.startswith("~"):
         return raw.replace("\\", "/")
@@ -57,11 +57,21 @@ def portable_path_str(p: str) -> str:
     except OSError:
         return raw
     norm = raw.replace("\\", "/")
+    # Resolve existing paths (or their nearest existing ancestor) so Windows 8.3 short names (RUNNER~1) normalize cleanly
+    try:
+        cand = Path(raw)
+        if cand.is_absolute():
+            if cand.exists():
+                norm = cand.resolve().as_posix()
+            elif cand.parent.exists():
+                norm = (cand.parent.resolve() / cand.name).as_posix()
+    except OSError:
+        pass
     if norm.casefold() == home_posix.casefold():
         return "~"
     if norm.casefold().startswith(home_posix.casefold() + "/"):
         return "~/" + norm[len(home_posix) + 1 :]
-    return raw
+    return norm
 
 
 def get_os_kind() -> str:
