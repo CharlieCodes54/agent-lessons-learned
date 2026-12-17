@@ -26,24 +26,44 @@ from typing import Any
 FILE_ATTRIBUTE_REPARSE_POINT = 0x0400
 
 
-def is_reparse_or_link(p: Path) -> bool:
-    """Return True if path or any ancestor is a symlink, junction, or Windows reparse point.
+def is_entry_link(p: Path) -> bool:
+    """Return True if `p` itself (not system OS ancestors like macOS /var -> /private/var) is a symlink, junction, or reparse point."""
+    try:
+        if p.is_symlink():
+            return True
+        if hasattr(p, "is_junction") and p.is_junction():
+            return True
+        st = os.lstat(p)
+        if getattr(st, "st_file_attributes", 0) & FILE_ATTRIBUTE_REPARSE_POINT:
+            return True
+        if stat.S_ISLNK(st.st_mode):
+            return True
+    except OSError:
+        return False
+    return False
 
-    Works consistently across Python 3.10+ on macOS, Windows, and Linux.
+
+def is_reparse_or_link(p: Path, stop_at: Path | None = None) -> bool:
+    """Return True if `p` (or any ancestor strictly below `stop_at` / system root) is a symlink, junction, or Windows reparse point.
+
+    When `stop_at` is omitted, checks `p` itself plus any non-OS-system ancestor (skipping macOS standard `/var`, `/tmp`, `/etc`
+    root symlinks into `/private/*` so temporary directories and `/var/folders` work natively on macOS).
     """
+    macos_system_links = {Path("/var"), Path("/tmp"), Path("/etc")}
+    stop_resolved = stop_at.resolve() if stop_at else None
     for part in (p, *p.parents):
-        try:
-            if part.is_symlink():
-                return True
-            if hasattr(part, "is_junction") and part.is_junction():
-                return True
-            st = os.lstat(part)
-            if getattr(st, "st_file_attributes", 0) & FILE_ATTRIBUTE_REPARSE_POINT:
-                return True
-            if stat.S_ISLNK(st.st_mode):
-                return True
-        except OSError:
+        if stop_at is not None:
+            if part == stop_at:
+                break
+            try:
+                if part.resolve() == stop_resolved:
+                    break
+            except OSError:
+                pass
+        if part in macos_system_links:
             continue
+        if is_entry_link(part):
+            return True
     return False
 
 

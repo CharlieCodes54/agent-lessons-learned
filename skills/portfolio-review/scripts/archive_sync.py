@@ -50,11 +50,11 @@ def walk(root: Path, pick_regex: str | None = None) -> Iterator[tuple[Path, str]
         dirs[:] = [
             dn
             for dn in dirs
-            if dn.lower() not in EXCLUDE_DIR and not paths.is_reparse_or_link(Path(d) / dn)
+            if dn.lower() not in EXCLUDE_DIR and not paths.is_reparse_or_link(Path(d) / dn, stop_at=root)
         ]
         for f in files:
             p = Path(d) / f
-            if paths.is_reparse_or_link(p):
+            if paths.is_reparse_or_link(p, stop_at=root):
                 continue
             rel = p.relative_to(root).as_posix()
             if pick_regex is None or re.search(pick_regex, rel):

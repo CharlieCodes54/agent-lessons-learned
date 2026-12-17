@@ -50,7 +50,7 @@ class AgentLessonsLearnedSuite(unittest.TestCase):
 
     def test_02_full_pipeline_and_modular_skills(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
-            tmp = Path(tmp_str)
+            tmp = Path(tmp_str).resolve()
             data_dir = tmp / "private_data"
             fake_claude = tmp / "fake_claude"
             proj_a = fake_claude / "projects" / "project-alpha"
@@ -437,7 +437,7 @@ class AgentLessonsLearnedSuite(unittest.TestCase):
 
     def test_03_modular_installer_bundles(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_str:
-            tmp = Path(tmp_str)
+            tmp = Path(tmp_str).resolve()
             # 0. Overlapping destination (--dest ./skills) MUST be rejected without deleting source
             p_overlap = run_py(REPO_ROOT / "install.py", "--bundle", "full", "--dest", str(REPO_ROOT / "skills"))
             self.assertNotEqual(p_overlap.returncode, 0)
